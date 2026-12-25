@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Tudo de uma pessoa fica em usuarios/{uid}/itens/{chave}.
+    // Só a própria pessoa, logada na conta dela, lê e grava. Ninguém mais.
+    match /usuarios/{uid}/itens/{chave} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid)
+        && request.resource.data.keys().hasOnly(['t', 'd', 'em', 'srv', 'apagado'])
+        && request.resource.data.t in ['ritual', 'dia', 'carta', 'contador', 'perfil']
+        && request.resource.data.d is string
+        && request.resource.data.d.size() < 300000
+        && request.resource.data.em is number
+        && request.resource.data.apagado is bool
+        && request.resource.data.srv == request.time;
+    }
+
+    // Qualquer outro caminho: fechado.
+    match /{caminho=**} {
+      allow read, write: if false;
+    }
+
+    function dono(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Alvorada",
+    "slug": "alvorada",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "alvorada",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "br.com.alvorada.ritual",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#2B1D55",
+        "foregroundImage": "./assets/icon-frente.png"
+      }
+    },
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/icon-frente.png", "imageWidth": 180, "resizeMode": "contain", "backgroundColor": "#2B1D55" }],
+      "expo-secure-store",
+      "expo-local-authentication",
+      "expo-notifications",
+      "expo-sharing",
+      ["expo-speech-recognition", {
+        "microphonePermission": "O Alvorada usa o microfone para escrever o que você fala.",
+        "speechRecognitionPermission": "O Alvorada transforma a sua fala em texto."
+      }]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}
