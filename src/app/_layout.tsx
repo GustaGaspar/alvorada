@@ -9,12 +9,13 @@ import { AppState, View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { carregarAparencia, useAparencia } from '@/lib/aparencia';
 import { ligarConta, useConta } from '@/lib/conta';
 import { ouvirToque, reprogramar } from '@/lib/lembretes';
 import { gravarJa, useLista, useLoja } from '@/lib/loja';
 import { carregarTrava, trancar, useTrava } from '@/lib/trava';
 import { TelaPin } from '@/ui/TelaPin';
-import { useCores } from '@/ui/tema';
+import { useCores, useEscuro } from '@/ui/tema';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -22,7 +23,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function Raiz() {
   const [fontesOk] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_700Bold, Fraunces_400Regular, Fraunces_400Regular_Italic, Fraunces_600SemiBold });
-  useEffect(() => { carregarTrava(); return ligarConta(); }, []);
+  useEffect(() => { carregarAparencia(); carregarTrava(); return ligarConta(); }, []);
 
   // grava ao sair e tranca depois de 1 minuto fora
   useEffect(() => {
@@ -44,11 +45,13 @@ export default function Raiz() {
 
 function Navegacao() {
   const c = useCores();
+  const noite = useEscuro();
+  const temaOk = useAparencia((s) => s.carregou);
   const modo = useConta((s) => s.modo);
   const pronto = useLoja((s) => s.pronto);
   const { carregou, trancado } = useTrava();
   const dentro = modo === 'local' || modo === 'nuvem';
-  const ok = carregou && modo !== 'carregando' && (!dentro || pronto);
+  const ok = temaOk && carregou && modo !== 'carregando' && (!dentro || pronto);
 
   useEffect(() => { if (ok) SplashScreen.hideAsync(); }, [ok]);
 
@@ -56,7 +59,7 @@ function Navegacao() {
   if (dentro && trancado) return <><StatusBar style="light" /><TelaPin /></>;
   return (
     <>
-      <StatusBar style="auto" />
+      <StatusBar style={noite ? 'light' : 'dark'} />
       {dentro ? <Avisos /> : null}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Protected guard={dentro}>

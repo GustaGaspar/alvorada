@@ -1,19 +1,22 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import { Aparencia, mudarAparencia, useAparencia } from '@/lib/aparencia';
 import { escolherTexto, salvarTexto } from '@/lib/arquivos';
 import { apagarLocal, sair, useConta } from '@/lib/conta';
 import { hoje } from '@/lib/datas';
 import { lerBackup, textoBackup } from '@/lib/diario';
 import { salvar, useItem, useLoja } from '@/lib/loja';
 import { ligarDigital, temDigital, useTrava } from '@/lib/trava';
-import { Botao, BotaoConfirmar, Campo, Cartao, Chave, Linha, T, Tela } from '@/ui/base';
+import { Botao, BotaoConfirmar, Campo, Cartao, Chave, Linha, Opcoes, T, Tela } from '@/ui/base';
 import { useCores } from '@/ui/tema';
 
+const TEMAS: [Aparencia, string][] = [['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']];
 const SYNC = { local: '', conectando: 'Conectando à nuvem', salvo: 'Tudo salvo na nuvem', salvando: 'Salvando na nuvem', offline: 'Sem internet. Salva na nuvem quando voltar', erro: 'A nuvem não respondeu. Seus dados estão neste aparelho' };
 
 export default function Ajustes() {
   const c = useCores();
+  const tema = useAparencia((s) => s.tema);
   const { modo, usuario } = useConta();
   const sync = useLoja((s) => s.sync);
   const pendentes = useLoja((s) => Object.keys(s.sujos).length);
@@ -52,6 +55,9 @@ export default function Ajustes() {
           </>
         )}
       </Cartao>
+      <T v="sub">Tema</T>
+      <Opcoes rotulo="Tema" itens={TEMAS} valor={tema} onChange={mudarAparencia} />
+      <T v="muted">O automático acompanha o tema do aparelho.</T>
       <T v="sub">Privacidade</T>
       <Cartao>
         <Linha titulo={temPin ? 'Mudar ou tirar o PIN' : 'Criar PIN'} texto={temPin ? 'O app pede o PIN ao abrir.' : 'Pede 4 números ao abrir o app.'} onPress={() => router.push('/pin')} />

@@ -1,5 +1,7 @@
 import { useColorScheme } from 'react-native';
 
+import { useAparencia } from '@/lib/aparencia';
+
 export const fontes = {
   titulo: 'Fraunces_600SemiBold',
   pergunta: 'Fraunces_400Regular',
@@ -19,8 +21,12 @@ const escuro: typeof claro = {
 };
 
 export type Cores = typeof claro;
-export const useCores = () => (useColorScheme() === 'dark' ? escuro : claro);
-export const useEscuro = () => useColorScheme() === 'dark';
+export function useEscuro() {
+  const sistema = useColorScheme();
+  const tema = useAparencia((s) => s.tema);
+  return tema === 'auto' ? sistema === 'dark' : tema === 'escuro';
+}
+export const useCores = () => (useEscuro() ? escuro : claro);
 
 export const CORES: Record<string, { nome: string; claro: string; escuro: string }> = {
   coral: { nome: 'Coral', claro: '#CF5440', escuro: '#E8745F' },
